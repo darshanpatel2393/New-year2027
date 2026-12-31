@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Lanterns for you</title>
+<meta name="claude:search" content="A New Year 2027 greeting for a partner, with a list of plans for two and a last page of wishes. Hold to light a lantern, then move through a night of floating sky lanterns, a swaying tulip garden and a page where each tap releases a wish.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600&family=Jost:wght@300;400;500&display=swap">
+<style>
+/* layout: full-screen canvas scene with one centred letter per page */
+:root{color-scheme:dark;--night:#14113a;--ink:#fff6ea;--soft:#e4d8ee;--gold:#ffc56e;--rose:#f29bb0;--panel:rgba(24,16,52,.62);
+--display:"Cormorant Garamond",Georgia,serif;--body:"Jost",system-ui,sans-serif}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font:300 17px/1.65 var(--body);overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;height:100%;overflow-y:auto}
+section{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding-block:32px 84px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));animation:in 1s ease}
+@keyframes in{from{transform:translateY(14px);opacity:.2}}
+#garden{justify-content:flex-start}
+h1,h2{font-family:var(--display);font-weight:600;line-height:1.12;margin:0;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.55)}
+h1{font-size:clamp(44px,13vw,76px)}
+h2{font-size:clamp(34px,9vw,52px)}
+.letter{max-width:34em;background:var(--panel);border:1px solid rgba(255,214,160,.22);border-radius:22px;padding:20px 22px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.letter p{margin:0 0 12px}.letter p:last-child{margin:0}
+.sign{font:italic 500 24px/1.3 var(--display);color:var(--gold)}
+.sub{color:var(--soft);margin:0;text-shadow:0 1px 8px #000}
+button{font:500 16px var(--body);cursor:pointer;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#2a1530;padding:12px 28px}
+button.ghost{background:var(--panel);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#light{width:132px;height:132px;border-radius:50%;padding:0;border:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:conic-gradient(var(--gold) calc(var(--p,0)*1%),rgba(255,255,255,.18) 0);display:grid;place-items:center}
+#light span{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 65%,#ffd98f,#e9785f 55%,#3a2160);display:grid;place-items:center;color:var(--ink);text-shadow:0 1px 6px #000;pointer-events:none}
+#wish{min-height:3.4em;font:italic 500 26px/1.3 var(--display);color:var(--ink);max-width:18em;margin:0;text-shadow:0 2px 14px #000}
+.hand{font:600 26px/1.2 Caveat,cursive;margin:0;text-shadow:0 2px 10px #000}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:34em}
+.plan{background:var(--panel);color:var(--ink);border-color:rgba(255,214,160,.3);border-radius:18px;padding:14px;font-weight:300;font-size:14px;line-height:1.45}
+.plan b{display:block;font:600 22px/1.3 var(--display);color:var(--gold)}
+.plan[aria-pressed="true"]{background:#7d2f5c;border-color:var(--rose)}
+nav{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}
+nav button{width:11px;height:11px;padding:0;border:0;background:rgba(255,255,255,.4)}
+nav button[aria-current="true"]{background:var(--gold);width:28px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="m">
+<section id="intro">
+  <p class="sub">Someone made this only for you</p>
+  <h1>My love</h1>
+  <p class="sub" id="count"></p>
+  <button id="light" aria-label="Press and hold to light your lantern"><span>Hold me</span></button>
+  <p class="sub">Press and hold to light your lantern</p>
+</section>
+<section id="sky" hidden>
+  <h1>Happy New Year 2027</h1>
+  <div class="letter">
+    <p>My love, my strawberry 🍓</p>
+    <p>Every lantern up there is a wish, and every one of them is for you.</p>
+    <p>May this year be gentle with you and generous too. I wish you good health, a calm mind, days that make you laugh, and nights where you sleep easy.</p>
+    <p>I wish you a year of good news, proud moments, peaceful mornings and surprises that make your eyes light up. May your worries stay small and your happiness stay loud.</p>
+    <p>May you feel as loved as you make me feel. I love you the mostttt.</p>
+  </div>
+  <button data-go="2">Walk into the garden</button>
+</section>
+<section id="garden" hidden>
+  <h2>I believe in you</h2>
+  <div class="letter">
+    <p>Whatever you are chasing this year, I have seen enough of you to know you can reach it.</p>
+    <p>I wish you real growth in your career: bigger chances, braver yeses, and work that makes you proud. I will support you in every way I can, so you never have to feel alone in it.</p>
+    <p>I trust your choices. I will cheer on the good days, and sit beside you on the slow ones. You don't have to be perfect to make me proud.</p>
+    <p>May every effort you put in come back to you, and may you see in yourself what I see in you.</p>
+    <p>Bloom at your own pace. I'm right here.</p>
+  </div>
+  <button data-go="3">Our 2027 plans</button>
+</section>
+<section id="plans" hidden>
+  <h2>Our 2027, together</h2>
+  <p class="sub">Tap the ones you can't wait for</p>
+  <div class="plans">
+    <button class="plan" aria-pressed="false"><b>🍜 Food dates</b>Sharing plates, and me saving you the last bite</button>
+    <button class="plan" aria-pressed="false"><b>☕ New cafés</b>Finding little corners that become ours</button>
+    <button class="plan" aria-pressed="false"><b>🧳 Trips</b>New places, silly photos, long talks on the way</button>
+    <button class="plan" aria-pressed="false"><b>🤝 Just us</b>Ordinary days, because time with you is my favourite</button>
+  </div>
+  <p class="hand" id="planned" aria-live="polite">&nbsp;</p>
+  <button data-go="4">One last page</button>
+</section>
+<section id="promise" hidden>
+  <h2>Always, and in every year</h2>
+  <div class="letter">
+    <p>I am with you, today and forever. Stay healthy, stay happy, and let's fill 2027 with memories we will keep retelling.</p>
+    <p>I love the childish side you bring out only with me. Stay that kid with me forever, my strawberry. I will protect her. 🫶🏻</p>
+    <p>On your lonely days and your hard days, I will be there. You never have to pretend to be fine with me.</p>
+    <p>I love you the mostttt, today and in every year after.</p>
+    <p class="sign">Yours, always and forever</p>
+  </div>
+  <p id="wish" aria-live="polite">Tap below to send a wish into the sky</p>
+  <div class="row"><button id="send">Release a wish</button><button class="ghost" data-go="0">Start again</button></div>
+</section>
+</main>
+<nav id="dots" aria-label="Pages"></nav>
+<script>
+const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),pages=[...document.querySelectorAll('section')];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,page=0,lanterns=[],stars=[],tulips=[],petals=[];
+const R=(a,b)=>a+Math.random()*(b-a);
+function sprite(w,h,draw){const s=document.createElement('canvas');s.width=w;s.height=h;draw(s.getContext('2d'));return s}
+const lamp=sprite(160,200,g=>{
+  let r=g.createRadialGradient(80,100,10,80,100,80);r.addColorStop(0,'rgba(255,170,80,.55)');r.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=r;g.fillRect(0,0,160,200);
+  r=g.createLinearGradient(0,55,0,145);r.addColorStop(0,'#c9563f');r.addColorStop(.6,'#ffae55');r.addColorStop(1,'#fff0b8');g.fillStyle=r;
+  g.beginPath();g.moveTo(55,62);g.quadraticCurveTo(80,48,105,62);g.lineTo(98,142);g.lineTo(62,142);g.closePath();g.fill();
+  g.strokeStyle='rgba(120,40,40,.35)';g.beginPath();g.moveTo(70,57);g.lineTo(72,142);g.moveTo(90,57);g.lineTo(88,142);g.stroke();
+  g.fillStyle='#fffbe0';g.beginPath();g.ellipse(80,142,17,4,0,0,7);g.fill()});
+function petal(g,cx,base,w,h,tilt,cols){
+  g.save();g.translate(cx,base);g.rotate(tilt);
+  const path=()=>{g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-w*.95,-h*.08,-w*.95,-h*.72,0,-h);g.bezierCurveTo(w*.95,-h*.72,w*.95,-h*.08,0,0)};
+  let q=g.createLinearGradient(0,0,0,-h);q.addColorStop(0,cols[0]);q.addColorStop(.5,cols[1]);q.addColorStop(1,cols[2]);g.fillStyle=q;path();g.fill();
+  g.save();path();g.clip();
+  q=g.createLinearGradient(-w,0,w,0);q.addColorStop(0,'rgba(60,0,35,.38)');q.addColorStop(.42,'rgba(255,255,255,.2)');q.addColorStop(.62,'rgba(255,255,255,0)');q.addColorStop(1,'rgba(60,0,35,.3)');g.fillStyle=q;g.fillRect(-w,-h,w*2,h);
+  g.lineWidth=.7;for(let i=-5;i<=5;i++){g.strokeStyle=i%2?'rgba(255,255,255,.2)':'rgba(110,10,55,.16)';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(i*w*.22,-h*.5,i*w*.05,-h*.97);g.stroke()}
+  g.restore();g.strokeStyle='rgba(255,240,235,.35)';g.lineWidth=.8;path();g.stroke();g.restore();
+}
+function leaf(g,d,len,bend){
+  const q=g.createLinearGradient(80,440,80+d*bend,440-len);q.addColorStop(0,'#1f4a2f');q.addColorStop(.6,'#4c8350');q.addColorStop(1,'#8db87a');g.fillStyle=q;
+  const tx=80+d*bend,ty=440-len;
+  g.beginPath();g.moveTo(77,440);g.bezierCurveTo(80+d*10,440-len*.45,80+d*bend*.15,440-len*.85,tx,ty);g.bezierCurveTo(80+d*bend*1.15,440-len*.6,80+d*bend*.9,440-len*.2,83,440);g.fill();
+  g.strokeStyle='rgba(200,230,170,.4)';g.lineWidth=1.2;g.beginPath();g.moveTo(80,440);g.quadraticCurveTo(80+d*bend*.55,440-len*.5,tx,ty);g.stroke();
+}
+const flowers=[['#f6c9a0','#d9315f','#f0708f'],['#fff0e0','#f28fac','#ffc4d2'],['#e9d9a8','#fff3e8','#ffffff'],['#e8c8d8','#8d4aa8','#c48ad2'],['#ffd070','#e4503c','#ff8a5c'],['#f39a3c','#ffc94f','#ffe9a0'],['#7a1030','#b01840','#e0486a']].map(cols=>sprite(160,440,g=>{
+  leaf(g,-1,250,62);leaf(g,1,205,58);
+  const q=g.createLinearGradient(75,0,87,0);q.addColorStop(0,'#3d6e3c');q.addColorStop(.5,'#8fbb6c');q.addColorStop(1,'#386338');
+  g.strokeStyle=q;g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(80,440);g.bezierCurveTo(70,330,88,220,80,132);g.stroke();
+  petal(g,80,138,30,122,0,cols);
+  petal(g,76,138,27,112,-.3,cols);petal(g,84,138,27,112,.3,cols);
+  petal(g,73,139,30,96,-.14,cols);petal(g,87,139,30,96,.14,cols);
+  petal(g,80,142,32,92,.02,cols);
+}));
+function lantern(px,py,s){return{x:px,y:py,s,v:s*R(.25,.45),p:R(0,7)}}
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:120},()=>[R(0,W),R(0,H*.75),R(.4,1.4),R(0,7)]);
+  lanterns=Array.from({length:Math.min(70,Math.round(W*H/9000))},()=>lantern(R(0,W),R(0,H),Math.pow(Math.random(),2)*.6+.18)).sort((a,b)=>a.s-b.s);
+  tulips=[];for(let row=0;row<8;row++){const t=row/7,k=.16+t*t*.5+t*.1,gap=62*k+4;
+    for(let px=R(-20,0);px<W+30;px+=gap*R(.7,1.3))tulips.push({x:px,y:H*(.69+t*.38)+R(-12,12),s:k*R(.85,1.12),f:flowers[Math.random()*flowers.length|0],p:R(0,7),a:.6+t*.4})}
+  petals=Array.from({length:28},()=>[R(0,W),R(0,H),R(2,5),R(.2,.7),R(0,7)]);
+}
+function sky(stops){const g=x.createLinearGradient(0,0,0,H);stops.forEach(([o,col])=>g.addColorStop(o,col));x.fillStyle=g;x.fillRect(0,0,W,H)}
+function frame(ms){
+  const t=calm?0:ms/1000,garden=page===2;
+  sky(garden?[[0,'#2b2463'],[.4,'#8a5a9c'],[.62,'#f3a58f'],[.68,'#4d7a58'],[1,'#173826']]:[[0,'#0d0b2b'],[.5,'#2d2466'],[.8,'#7a4a86'],[.83,'#241c4d'],[1,'#0d0b26']]);
+  x.fillStyle='#fff';for(const[a,b,r,p]of stars){if(garden&&b>H*.4)continue;x.globalAlpha=.35+.35*Math.sin(t+p);x.fillRect(a,b,r,r)}x.globalAlpha=1;
+  const water=H*.82;
+  for(const l of lanterns){
+    if(!calm){l.y-=l.v;l.x+=Math.sin(t*.5+l.p)*.15}
+    if(l.y<-200*l.s){l.y=garden?H*.6:water;l.x=R(0,W)}
+    const s=l.s*(garden?.55:1),w=160*s,h=200*s,px=l.x-w/2;
+    x.globalAlpha=Math.min(1,.45+l.s)*(garden?.8:1);
+    x.drawImage(lamp,px,l.y-h/2,w,h);
+    if(!garden&&l.y<water){x.globalAlpha=.2*(1-(water-l.y)/water);x.drawImage(lamp,px+Math.sin(t*2+l.p)*3,water+(water-l.y)*.22,w,h*.6)}
+  }
+  x.globalAlpha=1;
+  if(garden){
+    for(const f of tulips){x.save();x.translate(f.x,f.y);x.rotate(Math.sin(t*1.3+f.p+f.x*.01)*.07);x.globalAlpha=f.a;x.drawImage(f.f,-80*f.s,-440*f.s,160*f.s,440*f.s);x.restore()}
+    x.globalAlpha=1;x.fillStyle='#ffd0d9';for(const p of petals){if(!calm){p[1]+=p[3];p[0]+=Math.sin(t+p[4])*.6}if(p[1]>H){p[1]=-10;p[0]=R(0,W)}x.beginPath();x.ellipse(p[0],p[1],p[2],p[2]*.6,t+p[4],0,7);x.fill()}
+  }
+  requestAnimationFrame(frame);
+}
+function release(n,big){for(let i=0;i<n;i++){const l=lantern(W*R(.15,.85),H*R(.8,1),big?R(.5,.9):R(.25,.6));l.v*=big?2.2:1.4;lanterns.push(l)}if(lanterns.length>130)lanterns.splice(0,lanterns.length-130)}
+function go(n){page=n;pages.forEach((s,i)=>s.hidden=i!==n);$('#m').scrollTop=0;[...$('#dots').children].forEach((d,i)=>d.setAttribute('aria-current',i===n));$('#dots').hidden=n===0}
+pages.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Page '+(i+1));b.onclick=()=>go(i);$('#dots').append(b)});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+const light=$('#light');let timer,p=0;
+function start(){clearInterval(timer);timer=setInterval(()=>{p+=3;light.style.setProperty('--p',p);if(p>=100){stop();release(24,true);go(1)}},30)}
+function stop(){clearInterval(timer);p=0;light.style.setProperty('--p',0)}
+light.onpointerdown=start;light.onpointerup=light.onpointerleave=light.onpointercancel=stop;light.oncontextmenu=e=>e.preventDefault();
+light.onclick=e=>{if(e.detail===0){release(24,true);go(1)}};
+const wishes=['May you stay healthy, all year long','May you smile first thing in the morning','May good news find you again and again','May your career grow in ways that surprise you','May you feel safe, heard and loved','May every bad day be short and every good one long','May this year give you memories you want to keep forever','May you find happiness in small, ordinary days','May your hard work open the door you are waiting for','May you be brave enough to begin','May your mind be calm and your heart be light','May we make memories worth keeping','May you never doubt how much you matter','May every goal come one step closer','And may I be beside you for all of it','May your inner kid never stop giggling with me','More cafés, more trips, more us'];
+let w=0;$('#send').onclick=()=>{$('#wish').textContent=wishes[w++%wishes.length];release(6,true)};
+const plans=[...document.querySelectorAll('.plan')];
+plans.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const n=plans.filter(q=>q.getAttribute('aria-pressed')==='true').length;
+  $('#planned').textContent=n===0?'\u00a0':n===4?'All of them? Deal. It is a promise.':n+' picked. It is a date.'});
+function count(){const s=Math.floor((new Date(2027,0,1)-Date.now())/1000),f=n=>String(n).padStart(2,'0');
+  $('#count').textContent=s<=0?'2027 is here':s<86400?`2027 arrives in ${f(s/3600|0)}:${f(s/60%60|0)}:${f(s%60)}`:`${Math.ceil(s/86400)} days until 2027`}
+count();setInterval(count,1000);
+addEventListener('resize',()=>{if(innerWidth!==W||Math.abs(innerHeight-H)>120)size()});
+size();go(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
